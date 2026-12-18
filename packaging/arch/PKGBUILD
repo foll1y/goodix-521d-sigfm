@@ -38,7 +38,7 @@ options=('!debug')
 install=libfprint-goodix521d.install
 source=(
   'libfprint::git+https://gitlab.freedesktop.org/libfprint/libfprint.git#tag=v1.94.10'
-  'goodix521d::git+https://github.com/lyzstrik/goodix-521d-sigfm.git'
+  'goodix521d::git+file:///home/username/.gemini/antigravity/brain/27ebd3be-ec94-4b91-857b-882b2f0584e9/scratch/goodix-521d-sigfm'
 )
 sha256sums=('SKIP' 'SKIP')
 

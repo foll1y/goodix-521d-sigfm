@@ -106,6 +106,8 @@ struct _FpiDeviceGoodix521d
   BIO       *rbio;
   BIO       *wbio;
 
+  guint      empty_mean;
+
   /* enrollment */
   GPtrArray *enroll_all; /* every finger frame: background estimate */
   GPtrArray *enroll_sel; /* frames kept for the template */
@@ -820,7 +822,9 @@ sensor_init (FpiDeviceGoodix521d *self, GError **error)
   for (int i = 0; i < WARMUP_FRAMES; i++)
     if (!grab (self, frame, error))
       return FALSE;
-  fp_dbg ("sensor ready, empty frame mean %u", frame_mean (frame));
+  self->empty_mean = frame_mean (frame);
+  fp_dbg ("sensor ready, empty frame mean %u (polarity %s)",
+          self->empty_mean, self->empty_mean > 3200 ? "down" : "up");
   return TRUE;
 }
 
@@ -903,6 +907,30 @@ press_cancelled (GCancellable *cancellable, GError **error)
   return g_cancellable_set_error_if_cancelled (cancellable, error);
 }
 
+static gboolean
+is_lifted (FpiDeviceGoodix521d *self, guint mean)
+{
+  if (self->empty_mean > 3200)
+    return mean > LIFTED_LEVEL;
+  return mean < self->empty_mean + 150;
+}
+
+static gboolean
+is_finger (FpiDeviceGoodix521d *self, guint mean)
+{
+  if (self->empty_mean > 3200)
+    return mean < FINGER_LEVEL;
+  return mean > self->empty_mean + 250;
+}
+
+static gboolean
+is_settled (FpiDeviceGoodix521d *self, guint mean)
+{
+  if (self->empty_mean > 3200)
+    return mean < SETTLED_LEVEL;
+  return mean > self->empty_mean + 350;
+}
+
 /* Cancellation is only honoured between grabs, so a request is never cut
  * in half and the link stays in step. */
 static gboolean
@@ -920,7 +948,7 @@ capture_press (FpiDeviceGoodix521d *self, PressData *d,
     {
       if (press_cancelled (cancellable, error) || !grab (self, frame, error))
         return FALSE;
-      if (frame_mean (frame) > LIFTED_LEVEL)
+      if (is_lifted (self, frame_mean (frame)))
         break;
       g_usleep (POLL_MS * 1000);
     }
@@ -929,7 +957,7 @@ capture_press (FpiDeviceGoodix521d *self, PressData *d,
     {
       if (press_cancelled (cancellable, error) || !grab (self, frame, error))
         return FALSE;
-      if (frame_mean (frame) < FINGER_LEVEL)
+      if (is_finger (self, frame_mean (frame)))
         break;
       g_usleep (POLL_MS * 1000);
     }
@@ -941,10 +969,10 @@ capture_press (FpiDeviceGoodix521d *self, PressData *d,
       guint mean = frame_mean (frame);
       gint64 now = g_get_monotonic_time ();
 
-      if (mean > LIFTED_LEVEL ||
+      if (is_lifted (self, mean) ||
           now - start > (gint64) PRESS_MAX_MS * 1000)
         break;
-      if (mean < SETTLED_LEVEL && (last == 0 || now - last >= gap_us))
+      if (is_settled (self, mean) && (last == 0 || now - last >= gap_us))
         {
           g_ptr_array_add (d->frames, g_memdup2 (frame, SIGFM_PIXELS * 2));
           last = now;
