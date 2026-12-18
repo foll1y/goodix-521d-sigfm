@@ -809,6 +809,12 @@ sensor_init (FpiDeviceGoodix521d *self, GError **error)
 
   if (!tls_connect (self, error))
     return FALSE;
+  {
+    const guint8 enable_chip[2] = { 0x01, 0x00 };
+
+    if (!command (self, 0x96, enable_chip, 2, error))
+      return FALSE;
+  }
   if (!cmd_upload_config (self, error))
     return FALSE;
   {
