@@ -69,7 +69,7 @@
  * thresholds sit well between the two. */
 #define FINGER_LEVEL 3000  /* finger present: start collecting */
 #define SETTLED_LEVEL 2400 /* firm contact: only keep frames this dark */
-#define LIFTED_LEVEL 3700
+#define LIFTED_LEVEL 3400
 
 #define POLL_MS 60
 #define FRAME_GAP_MS 150
@@ -740,7 +740,7 @@ load_otp (FpiDeviceGoodix521d *self, const gchar *dir, GError **error)
     }
   load_dac_override (dir, dacs);
 
-  self->image_request[0] = 0x45;
+  self->image_request[0] = 0x43;
   self->image_request[1] = 0x03;
   for (int i = 0; i < 4; i++)
     {
