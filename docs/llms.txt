@@ -11,7 +11,7 @@
 ## Hardware Identifiers
 - USB VID:PID: `27c6:521d`
 - Sensor chip: Goodix GF5298
-- Supported firmware: `GFUSB_GM168SEC_APP_10019`
+- Supported firmware: `GFUSB_GM168SEC_APP_10019`, `GFUSB_GM168SEC_APP_10034`
 - Tested laptop: ASUS ROG Zephyrus G14 (`GA401`)
 - Safety rule: NEVER send an MCU soft reset to `27c6:521d`; if unresponsive, power off completely and hold the power button for 15 seconds.
 

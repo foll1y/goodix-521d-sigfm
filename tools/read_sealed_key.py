@@ -23,7 +23,7 @@ import usb.util
 
 VID, PID = 0x27c6, 0x521d
 EP_OUT, EP_IN = 0x01, 0x83
-FIRMWARE = 'GFUSB_GM168SEC_APP_10019'
+FIRMWARES = ('GFUSB_GM168SEC_APP_10019', 'GFUSB_GM168SEC_APP_10034')
 SLOT_HASH = 0xbb020001
 SLOT_SEALED = 0xbb010002
 CHUNK = 256
@@ -120,7 +120,7 @@ def main():
     s.nop()
     fw = s.firmware()
     print('firmware', fw)
-    if fw != FIRMWARE:
+    if fw not in FIRMWARES:
         sys.exit(f'untested firmware {fw!r}, stopping')
 
     key_hash = s.psk_read(SLOT_HASH, 32, 0)

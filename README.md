@@ -45,7 +45,7 @@ A drop-in [libfprint](https://fprint.freedesktop.org/) (`v1.94.10`) driver for t
 |---|---|
 | USB ID | `27c6:521d` (Goodix GF5298) |
 | Tested hardware | ASUS ROG Zephyrus G14 (`GA401`) |
-| Supported firmware | `GFUSB_GM168SEC_APP_10019` (other firmware versions are refused for safety) |
+| Supported firmware | `GFUSB_GM168SEC_APP_10019`, `GFUSB_GM168SEC_APP_10034` (other firmware versions are refused for safety) |
 | Upstream `libfprint` | `v1.94.10` (`PRINT_VERSION = 2`, `ENROLL_STAGES = 32`) |
 | OpenCV support | OpenCV 4 (`>= 4.4`) and OpenCV 5 |
 

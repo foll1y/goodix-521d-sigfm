@@ -56,7 +56,11 @@
 #define CMD_REQUEST_TLS_CONNECTION 0xd0
 #define CMD_PRESET_PSK_READ 0xe4
 
-#define FIRMWARE_VERSION "GFUSB_GM168SEC_APP_10019"
+static const char *const supported_firmware[] = {
+  "GFUSB_GM168SEC_APP_10019",
+  "GFUSB_GM168SEC_APP_10034",
+  NULL,
+};
 #define PSK_FLAGS 0xbb020001
 #define PSK_LEN 32
 #define DATA_DIR "/etc/goodix-521d" /* psk (hex), otp.bin */
@@ -789,7 +793,7 @@ sensor_init (FpiDeviceGoodix521d *self, GError **error)
       return FALSE;
     }
   fp_dbg ("firmware %s", firmware);
-  if (g_strcmp0 (firmware, FIRMWARE_VERSION) != 0)
+  if (!g_strv_contains (supported_firmware, firmware))
     {
       g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_NOT_SUPPORTED,
                    "Unsupported firmware %s", firmware);
